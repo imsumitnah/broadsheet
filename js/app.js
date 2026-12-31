@@ -59,21 +59,22 @@ function read(a){
   fav.onclick=()=>{if(saved[a.id])delete saved[a.id];else saved[a.id]=1;keep('saved',saved);fav.textContent=saved[a.id]?'♥ Saved':'♡ Save'};
   actions.append(fav,edit,del);
   reading=a.id;progress[a.id]=progress[a.id]||1;keep('progress',progress);
-  app.replaceChildren(actions,msg,el('h1',{textContent:a.title}),el('small',{textContent:meta(a)}),el('div',{className:'text',textContent:a.body}));side();
+  app.replaceChildren(actions,msg,el('h1',{textContent:a.title}),el('small',{textContent:meta(a)}),Rich.view(a));side();
 }
 
 function write(old){
   const d=old||draft.get();
   const title=el('input',{value:d.title||'',maxLength:150});
   const author=el('input',{value:d.author||'',maxLength:60});
-  const body=el('textarea',{value:d.body||'',maxLength:100000});
+  const body=Rich.editor(d.html||(d.body||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>'),()=>{if(!old)draft.set(values())});
   const btn=el('button',{textContent:old?'Save changes':'Publish'});
   const msg=el('p',{role:'status'});
-  const values=()=>({title:title.value.trim(),author:author.value.trim(),body:body.value.trim()});
-  if(!old)[title,author,body].forEach(f=>f.oninput=()=>draft.set(values()));
+  const values=()=>({title:title.value.trim(),author:author.value.trim(),...Rich.value(body)});
+  if(!old)[title,author].forEach(f=>f.oninput=()=>draft.set(values()));
   btn.onclick=async()=>{
     const v=values();
     if(!v.title||!v.body){msg.textContent='Add a title and the article text.';return}
+    if(v.html.length>200000){msg.textContent='This article is too large. Remove an image or split it.';return}
     btn.disabled=true;msg.textContent='Saving…';
     const id=old?old.id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     try{
@@ -82,7 +83,7 @@ function write(old){
       location.hash='a-'+id;
     }catch{btn.disabled=false;msg.textContent='Could not save. Browser storage may be full or blocked. Copy your text to keep it.'}
   };
-  app.replaceChildren(el('h1',{textContent:old?'Edit article':'New article'}),el('label',{},'Title',title),el('label',{},'Your name',author),el('label',{},'Article',body),btn,msg);
+  app.replaceChildren(el('h1',{textContent:old?'Edit article':'New article'}),el('label',{},'Title',title),el('label',{},'Your name',author),el('small',{textContent:'Article: paste from ChatGPT or any website, and formatting is kept.'}),body,btn,msg);
 }
 
 function render(){
@@ -102,7 +103,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 (async()=>{
   const timer=setTimeout(()=>{ready=true;error='Articles could not load. Reload the page.';render()},10000);
   db=openStore();
-  if(!db){clearTimeout(timer);ready=true;error='Articles are unavailable. Allow browser storage and reload.';render();return}
+  if(!db){clearTimeout(timer);ready=true;error='Articles are unavailable here. Allow browser storage and reload.';render();return}
   db.collection('articles').onSnapshot(s=>{
     clearTimeout(timer);
     list=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.created-a.created);
