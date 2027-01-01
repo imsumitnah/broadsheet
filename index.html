@@ -425,7 +425,7 @@ addEventListener('hashchange',()=>{app.classList.remove('enter');render();void a
 
 (async()=>{
   const timer=setTimeout(()=>{ready=true;error='Articles could not load. Reload the page.';render()},10000);
-  db=openStore();
+  db=await openStore();
   if(!db){clearTimeout(timer);ready=true;error='Articles are unavailable here. Add your Supabase values in js/config.js.';render();return}
   db.collection('articles').onSnapshot(s=>{
     clearTimeout(timer);
