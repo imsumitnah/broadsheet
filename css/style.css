@@ -43,3 +43,37 @@ progress{width:100%;height:5px;accent-color:var(--ink)}
 .text math{font-size:1.05em}
 .math[data-block]{display:block;overflow-x:auto}
 .diagram{overflow-x:auto;background:#fff;color:#222;border-radius:7px;padding:8px}
+.tags{margin:10px 0;gap:6px}
+.tags button{font-size:.78rem;padding:2px 10px;border:1px solid var(--line);border-radius:20px}
+#q{border:1px solid var(--line);border-radius:30px;padding:10px 18px;background:var(--card);transition:border-color .2s}
+#q:focus{border-color:var(--ink)}
+.enter,.hero{animation:rise .45s ease-out}
+.cover,.btn,button,nav a{transition:transform .25s ease,box-shadow .25s ease,color .2s,background-color .2s}
+.grid a:hover .cover,.hero .cover:hover{transform:translateY(-8px) rotate(-1deg);box-shadow:0 18px 28px #0004}
+button:hover,.btn:hover,nav a:hover{transform:translateY(-2px)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+nav a{position:relative;animation:slide .4s ease-out backwards}
+nav a:nth-child(2){animation-delay:.08s}nav a:nth-child(3){animation-delay:.16s}nav a:nth-child(4){animation-delay:.24s}
+nav a[aria-current]{box-shadow:none}
+nav a:not(.mark)::before{content:"";position:absolute;right:0;top:15%;width:3px;height:70%;border-radius:3px;background:var(--ink);transform:scaleY(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+nav a[aria-current]::before{transform:scaleY(1)}
+nav a[title]::after{content:attr(title);position:absolute;left:52px;top:50%;translate:0 -50%;white-space:nowrap;font:500 12px "Instrument Sans",sans-serif;background:var(--ink);color:var(--bg);padding:4px 10px;border-radius:6px;opacity:0;transform:translateX(-8px);transition:.25s;pointer-events:none;z-index:5}
+nav a:hover::after,nav a:focus-visible::after{opacity:1;transform:none}
+nav a:not(.mark):hover{transform:scale(1.2)}
+nav a:active{transform:scale(.9)}
+nav .mark:hover{transform:rotate(360deg);transition:transform .6s}
+@keyframes slide{from{opacity:0;transform:translateX(-18px)}}
+@media(prefers-reduced-motion:reduce){nav a,nav a::before,nav a::after{animation:none!important;transition:none!important}}
+nav a img{width:28px;height:28px;display:block;margin:6px auto}
+nav .ic-home{animation:tiles 4s ease-in-out infinite}
+nav .ic-heart{animation:beat 1.6s ease-in-out infinite}
+nav .ic-pen{animation:scribble 3s ease-in-out infinite;transform-origin:20% 80%}
+nav a:hover img,nav a[aria-current] img{animation-duration:.9s}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ic-pen{filter:invert(1)}}
+:root[data-theme=dark] .ic-pen{filter:invert(1)}
+@keyframes tiles{0%,70%,100%{transform:none}85%{transform:rotate(90deg) scale(1.1)}86%{transform:rotate(90deg) scale(1.1)}}
+@keyframes beat{0%,40%,100%{transform:scale(1)}15%,30%{transform:scale(1.2)}22%{transform:scale(1.05)}}
+@keyframes scribble{0%,60%,100%{transform:none}70%,85%{transform:rotate(-14deg)}78%,92%{transform:rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){nav a img{animation:none!important}}
