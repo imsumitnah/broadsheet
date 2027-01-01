@@ -76,15 +76,10 @@ nav .mark:hover{transform:rotate(360deg);transition:transform .6s}
 @keyframes slide{from{opacity:0;transform:translateX(-18px)}}
 @media(prefers-reduced-motion:reduce){nav a,nav a::before,nav a::after{animation:none!important;transition:none!important}}
 nav a img{width:28px;height:28px;display:block;margin:6px auto}
-nav .ic-home{animation:tiles 4s ease-in-out infinite}
-nav .ic-heart{animation:beat 1.6s ease-in-out infinite}
-nav .ic-pen{animation:scribble 3s ease-in-out infinite;transform-origin:20% 80%}
-nav a:hover img,nav a[aria-current] img{animation-duration:.9s}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ic-pen{filter:invert(1)}}
 :root[data-theme=dark] .ic-pen{filter:invert(1)}
-@keyframes tiles{0%,70%,100%{transform:none}85%{transform:rotate(90deg) scale(1.1)}86%{transform:rotate(90deg) scale(1.1)}}
-@keyframes beat{0%,40%,100%{transform:scale(1)}15%,30%{transform:scale(1.2)}22%{transform:scale(1.05)}}
-@keyframes scribble{0%,60%,100%{transform:none}70%,85%{transform:rotate(-14deg)}78%,92%{transform:rotate(9deg)}}
+nav a img.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.55)}65%{transform:scale(.88)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){nav a img{animation:none!important}}
 </style>
 </head>
@@ -440,6 +435,15 @@ addEventListener('hashchange',()=>{app.classList.remove('enter');render();void a
     if(first||!/^#(write|edit-)/.test(location.hash))render();else side();
   },()=>{clearTimeout(timer);ready=true;error='Articles could not load. Open the page again.';render()});
 })();
+</script>
+<script>
+document.querySelectorAll('nav a img').forEach(img => {
+  img.parentElement.addEventListener('click', () => {
+    img.classList.remove('pop');
+    void img.offsetWidth;
+    img.classList.add('pop');
+  });
+});
 </script>
 </body>
 </html>
