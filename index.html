@@ -81,6 +81,13 @@ nav a img{width:28px;height:28px;display:block;margin:6px auto}
 nav a img.pop{animation:pop .45s ease-out}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.55)}65%{transform:scale(.88)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){nav a img{animation:none!important}}
+.text{line-height:1.55}
+.text :is(p,ul,ol,pre,blockquote,table,figure){margin:.5em 0}
+.text :is(h1,h2,h3,h4){margin:.9em 0 .35em}
+.text li{margin:.15em 0}
+.text hr{margin:.8em 0}
+.text :is(td,th,li) :is(p,div,h1,h2,h3,h4){margin:0}
+.text th,.text td{padding:4px 8px;line-height:1.35;vertical-align:top}
 </style>
 </head>
 <body>
@@ -278,10 +285,24 @@ const Rich = (() => {
     const hasMedia = copy.querySelector('img, svg, table, .math');
     return { html, body: copy.textContent.trim() || (hasMedia ? 'Illustrated article' : '') };
   }
+  function tidy(root) {
+    const out = (n) => n.closest('pre, .math');
+    root.querySelectorAll('p, div').forEach((n) => {
+      if (!out(n) && !n.textContent.trim() && !n.querySelector('img, svg, table, hr, math, .math')) n.remove();
+    });
+    const block = (n) => n && n.nodeType === 1 && n.matches('p,div,ul,ol,li,table,pre,blockquote,hr,h1,h2,h3,h4,br');
+    const near = (n, side) => { let x = n[side]; while (x && x.nodeType === 3 && !x.data.trim()) x = x[side]; return x; };
+    root.querySelectorAll('br').forEach((br) => {
+      if (out(br)) return;
+      const a = near(br, 'previousSibling'), b = near(br, 'nextSibling');
+      if (!a || !b || block(a) || (block(b) && b.tagName !== 'BR')) br.remove();
+    });
+  }
   function view(a) {
     const d = box(a.html ? clean(a.html) : '');
     d.className = 'text rich';
     if (!a.html) { d.textContent = a.body; d.className = 'text'; }
+    if (a.html) tidy(d);
     draw(d);
     setTimeout(() => diagrams(d));
     return d;
